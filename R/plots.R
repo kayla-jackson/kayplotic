@@ -38,7 +38,6 @@ plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
     points +
     scale_x_continuous(expand = expansion(0.03)) +
     scale_y_continuous(expand = expansion(0.03)) +
-    coord_equal() +
     color_scale(col, palette) +
     labs(title = title, colour = legend_title) +
     theme_kay_spatial()

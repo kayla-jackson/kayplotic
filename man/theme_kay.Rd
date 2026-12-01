@@ -8,7 +8,7 @@ theme_kay(
   text_size = getOption("kayplotic.text_size", 12),
   base_family = getOption("kayplotic.base_family", "Helvetica"),
   grid = c("none", "major", "both"),
-  aspect_ratio = 1,
+  aspect_ratio = NULL,
   legend_position = "right"
 )
 }

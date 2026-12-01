@@ -6,7 +6,7 @@
 #'   continuous scale, anything else a discrete one.
 #' @param ... Passed to the point geom.
 #' @param point_size Point size; mm for [ggplot2::geom_point()], pixels when
-#'   rasterised. `NULL` gives 0.5 and 1 respectively.
+#'   rasterised. `NULL` gives 0.5 and 2 respectively.
 #' @param alpha Point alpha.
 #' @param raster Draw with [scattermore::geom_scattermore()]; default when
 #'   there are more than 1e5 rows.
@@ -28,7 +28,7 @@ plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
 
   points <- if (raster) {
     rlang::check_installed("scattermore")
-    scattermore::geom_scattermore(pointsize = point_size %||% 1, pixels = pixels,
+    scattermore::geom_scattermore(pointsize = point_size %||% 2, pixels = pixels,
                                   alpha = alpha, ...)
   } else {
     geom_point(size = point_size %||% 0.5, alpha = alpha, ...)

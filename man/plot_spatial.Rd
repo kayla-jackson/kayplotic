@@ -32,7 +32,7 @@ continuous scale, anything else a discrete one.}
 \item{...}{Passed to the point geom.}
 
 \item{point_size}{Point size; mm for \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}, pixels when
-rasterised. \code{NULL} gives 0.5 and 1 respectively.}
+rasterised. \code{NULL} gives 0.5 and 2 respectively.}
 
 \item{alpha}{Point alpha.}
 

@@ -10,13 +10,15 @@ plot_spatial(
   y,
   color,
   ...,
-  point_size = 0.5,
+  point_size = NULL,
   alpha = 0.9,
   palette = NULL,
   title = NULL,
   legend_title = waiver(),
   flip_y = TRUE,
-  order_by = NULL
+  order_by = NULL,
+  raster = nrow(data) > 1e+05,
+  pixels = c(800, 800)
 )
 }
 \arguments{
@@ -27,9 +29,12 @@ plot_spatial(
 \item{color}{Column (or expression) to colour by; numeric gives a
 continuous scale, anything else a discrete one.}
 
-\item{...}{Passed to \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
+\item{...}{Passed to the point geom.}
 
-\item{point_size, alpha}{Point size and alpha.}
+\item{point_size}{Point size; mm for \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}, pixels when
+rasterised. \code{NULL} gives 0.5 and 1 respectively.}
+
+\item{alpha}{Point alpha.}
 
 \item{palette}{\code{NULL} (house default), a vector of colours, or a ggplot2 scale.}
 
@@ -38,6 +43,11 @@ continuous scale, anything else a discrete one.}
 \item{flip_y}{Negate \code{y} (image coordinates).}
 
 \item{order_by}{Column to sort by before drawing (last drawn on top).}
+
+\item{raster}{Draw with \code{\link[scattermore:geom_scattermore]{scattermore::geom_scattermore()}}; default when
+there are more than 1e5 rows.}
+
+\item{pixels}{Raster size per panel (width, height).}
 }
 \description{
 Spatial map of one variable

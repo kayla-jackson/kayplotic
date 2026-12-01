@@ -4,24 +4,38 @@
 #' @param x,y Coordinate columns.
 #' @param color Column (or expression) to colour by; numeric gives a
 #'   continuous scale, anything else a discrete one.
-#' @param ... Passed to [ggplot2::geom_point()].
-#' @param point_size,alpha Point size and alpha.
+#' @param ... Passed to the point geom.
+#' @param point_size Point size; mm for [ggplot2::geom_point()], pixels when
+#'   rasterised. `NULL` gives 0.5 and 1 respectively.
+#' @param alpha Point alpha.
+#' @param raster Draw with [scattermore::geom_scattermore()]; default when
+#'   there are more than 1e5 rows.
+#' @param pixels Raster size per panel (width, height).
 #' @param palette `NULL` (house default), a vector of colours, or a ggplot2 scale.
 #' @param title,legend_title Plot and legend titles.
 #' @param flip_y Negate `y` (image coordinates).
 #' @param order_by Column to sort by before drawing (last drawn on top).
 #' @export
-plot_spatial <- function(data, x, y, color, ..., point_size = 0.5, alpha = 0.9,
+plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
                          palette = NULL, title = NULL, legend_title = waiver(),
-                         flip_y = TRUE, order_by = NULL) {
+                         flip_y = TRUE, order_by = NULL,
+                         raster = nrow(data) > 1e5, pixels = c(800, 800)) {
   ord <- rlang::enquo(order_by)
   if (!rlang::quo_is_null(ord)) data <- data[order(rlang::eval_tidy(ord, data)), , drop = FALSE]
   yq <- rlang::enquo(y)
   if (flip_y) yq <- rlang::quo(-!!yq)
   col <- rlang::eval_tidy(rlang::enquo(color), data)
 
+  points <- if (raster) {
+    rlang::check_installed("scattermore")
+    scattermore::geom_scattermore(pointsize = point_size %||% 1, pixels = pixels,
+                                  alpha = alpha, ...)
+  } else {
+    geom_point(size = point_size %||% 0.5, alpha = alpha, ...)
+  }
+
   ggplot(data, aes(x = {{ x }}, y = !!yq, colour = {{ color }})) +
-    geom_point(size = point_size, alpha = alpha, ...) +
+    points +
     scale_x_continuous(expand = expansion(0.03)) +
     scale_y_continuous(expand = expansion(0.03)) +
     coord_equal() +

@@ -6,6 +6,10 @@ test_that("plot_spatial picks discrete or continuous scale", {
   c <- ggplot2::ggplot_build(plot_spatial(df, a, b, a))
   expect_s3_class(c$plot$scales$get_scales("colour"), "ScaleContinuous")
   expect_equal(d$data[[1]]$y, -df$b)
+  skip_if_not_installed("scattermore")
+  r <- plot_spatial(df, a, b, g, raster = TRUE)
+  expect_s3_class(r$layers[[1]]$geom, "GeomScattermore")
+  expect_no_error(ggplot2::ggplot_build(r))
 })
 
 test_that("plot_scatter builds without colour", {

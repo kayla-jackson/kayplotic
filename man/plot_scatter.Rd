@@ -27,9 +27,12 @@ plot_scatter(
 
 \item{color}{Optional column to colour by.}
 
-\item{...}{Passed to \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
+\item{...}{Passed to the point geom.}
 
-\item{point_size, alpha}{Point size and alpha.}
+\item{point_size}{Point size; mm for \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}, pixels when
+rasterised. \code{NULL} gives 0.5 and 1 respectively.}
+
+\item{alpha}{Point alpha.}
 
 \item{palette}{\code{NULL} (house default), a vector of colours, or a ggplot2 scale.}
 

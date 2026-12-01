@@ -30,3 +30,15 @@ test_that("save_plot writes a separate legend image", {
   expect_true(file.exists(file.path(d, "p-legend.png")))
   expect_lt(dim(png::readPNG(file.path(d, "p-legend.png")))[2], 200)
 })
+
+test_that("panel_size fixes panels regardless of legend width", {
+  d <- withr::local_tempdir()
+  short <- plot_spatial(df, a, b, a, legend_title = "A")
+  long <- plot_spatial(df, a, b, a, legend_title = "A much longer legend title here", legend_wrap = Inf)
+  save_plot(short, file.path(d, "s.png"), panel_size = c(1, 1), dpi = 100)
+  save_plot(long, file.path(d, "l.png"), panel_size = c(1, 1), dpi = 100)
+  s <- dim(png::readPNG(file.path(d, "s.png")))
+  l <- dim(png::readPNG(file.path(d, "l.png")))
+  expect_equal(s[1], l[1])
+  expect_gt(l[2], s[2])
+})

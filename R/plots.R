@@ -13,12 +13,13 @@
 #' @param pixels Raster size per panel (width, height).
 #' @param palette `NULL` (house default), a vector of colours, or a ggplot2 scale.
 #' @param title,legend_title Plot and legend titles.
+#' @param legend_wrap Wrap `legend_title` at this many characters; `Inf` to disable.
 #' @param flip_y Negate `y` (image coordinates).
 #' @param order_by Column to sort by before drawing (last drawn on top).
 #' @export
 plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
                          palette = NULL, title = NULL, legend_title = waiver(),
-                         flip_y = TRUE, order_by = NULL,
+                         legend_wrap = 12, flip_y = TRUE, order_by = NULL,
                          raster = nrow(data) > 1e5, pixels = c(800, 800)) {
   ord <- rlang::enquo(order_by)
   if (!rlang::quo_is_null(ord)) data <- data[order(rlang::eval_tidy(ord, data)), , drop = FALSE]
@@ -39,7 +40,7 @@ plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
     scale_x_continuous(expand = expansion(0.03)) +
     scale_y_continuous(expand = expansion(0.03)) +
     color_scale(col, palette) +
-    labs(title = title, colour = legend_title) +
+    labs(title = title, colour = wrap_title(legend_title, legend_wrap)) +
     theme_kay_spatial()
 }
 
@@ -52,7 +53,7 @@ plot_spatial <- function(data, x, y, color, ..., point_size = NULL, alpha = 0.9,
 #' @export
 plot_scatter <- function(data, x, y, color = NULL, ..., point_size = 1, alpha = 0.9,
                          palette = NULL, title = NULL, legend_title = waiver(),
-                         identity_line = FALSE, hline = NULL, vline = NULL) {
+                         legend_wrap = 12, identity_line = FALSE, hline = NULL, vline = NULL) {
   cq <- rlang::enquo(color)
   mapping <- aes(x = {{ x }}, y = {{ y }})
   if (!rlang::quo_is_null(cq)) mapping$colour <- cq
@@ -63,7 +64,7 @@ plot_scatter <- function(data, x, y, color = NULL, ..., point_size = 1, alpha = 
   )
   p <- ggplot(data, mapping) + ref +
     geom_point(size = point_size, alpha = alpha, ...) +
-    labs(title = title, colour = legend_title) +
+    labs(title = title, colour = wrap_title(legend_title, legend_wrap)) +
     theme_kay()
   if (!rlang::quo_is_null(cq)) p <- p + color_scale(rlang::eval_tidy(cq, data), palette)
   p
@@ -78,6 +79,11 @@ add_visium_coords <- function(data, row = array_row, col = array_col) {
   data$x <- rlang::eval_tidy(rlang::enquo(col), data)
   data$y <- rlang::eval_tidy(rlang::enquo(row), data) * sqrt(3) / 2
   data
+}
+
+wrap_title <- function(x, width) {
+  if (!is.character(x) || !is.finite(width)) return(x)
+  paste(strwrap(x, width), collapse = "\n")
 }
 
 color_scale <- function(values, palette) {

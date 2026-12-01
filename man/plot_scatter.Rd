@@ -15,6 +15,7 @@ plot_scatter(
   palette = NULL,
   title = NULL,
   legend_title = waiver(),
+  legend_wrap = 12,
   identity_line = FALSE,
   hline = NULL,
   vline = NULL
@@ -37,6 +38,8 @@ rasterised. \code{NULL} gives 0.5 and 2 respectively.}
 \item{palette}{\code{NULL} (house default), a vector of colours, or a ggplot2 scale.}
 
 \item{title, legend_title}{Plot and legend titles.}
+
+\item{legend_wrap}{Wrap \code{legend_title} at this many characters; \code{Inf} to disable.}
 
 \item{identity_line}{Draw y = x.}
 

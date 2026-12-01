@@ -13,6 +13,7 @@ save_plot(
   scale = 1,
   text_size = getOption("kayplotic.text_size", 12),
   size = NULL,
+  panel_size = NULL,
   dpi = 300,
   bg = "transparent",
   legend = c("keep", "extra", "split"),
@@ -33,6 +34,9 @@ save_plot(
 \item{text_size}{Apparent base text size (pt); \code{NULL} keeps the plot's sizes.}
 
 \item{size}{Name of a \link{kay_sizes} preset; overrides \code{width}/\code{height}.}
+
+\item{panel_size}{Panel width and height (inches). Fixes every panel at this
+size and fits the canvas to the layout; overrides \code{width}/\code{height}/\code{size}.}
 
 \item{dpi}{Resolution.}
 

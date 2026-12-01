@@ -15,6 +15,7 @@ plot_spatial(
   palette = NULL,
   title = NULL,
   legend_title = waiver(),
+  legend_wrap = 12,
   flip_y = TRUE,
   order_by = NULL,
   raster = nrow(data) > 1e+05,
@@ -39,6 +40,8 @@ rasterised. \code{NULL} gives 0.5 and 2 respectively.}
 \item{palette}{\code{NULL} (house default), a vector of colours, or a ggplot2 scale.}
 
 \item{title, legend_title}{Plot and legend titles.}
+
+\item{legend_wrap}{Wrap \code{legend_title} at this many characters; \code{Inf} to disable.}
 
 \item{flip_y}{Negate \code{y} (image coordinates).}
 

@@ -18,6 +18,8 @@ kay_sizes <- list(
 #' @param scale Canvas multiplier; enlarges points/lines relative to text.
 #' @param text_size Apparent base text size (pt); `NULL` keeps the plot's sizes.
 #' @param size Name of a [kay_sizes] preset; overrides `width`/`height`.
+#' @param panel_size Panel width and height (inches). Fixes every panel at this
+#'   size and fits the canvas to the layout; overrides `width`/`height`/`size`.
 #' @param dpi Resolution.
 #' @param bg Background colour.
 #' @param legend `"keep"`; `"extra"` also saves the legend to
@@ -27,7 +29,7 @@ kay_sizes <- list(
 save_plot <- function(plot, filename, width = 3.5, height = width,
                       units = c("in", "cm", "mm", "px"), scale = 1,
                       text_size = getOption("kayplotic.text_size", 12),
-                      size = NULL, dpi = 300, bg = "transparent",
+                      size = NULL, panel_size = NULL, dpi = 300, bg = "transparent",
                       legend = c("keep", "extra", "split"), ...) {
   units <- match.arg(units)
   legend <- match.arg(legend)
@@ -42,6 +44,13 @@ save_plot <- function(plot, filename, width = 3.5, height = width,
     height <- wh[2]
   }
   plot <- set_text_size(plot, text_size, scale)
+  if (!is.null(panel_size)) {
+    fit <- fit_panels(plot, panel_size, scale)
+    plot <- fit$plot
+    width <- fit$size[1]
+    height <- fit$size[2]
+    units <- "in"
+  }
   device <- if (tolower(tools::file_ext(filename)) == "png") ragg::agg_png else NULL
   ggsave(filename, plot, device = device, width = width, height = height,
          units = units, scale = scale, dpi = dpi, bg = bg, create.dir = TRUE, ...)
@@ -78,6 +87,19 @@ save_legend <- function(plot, filename, text_size = getOption("kayplotic.text_si
   ggsave(filename, leg, device = device, width = w, height = h, units = "in",
          dpi = dpi, bg = bg, create.dir = TRUE)
   invisible(filename)
+}
+
+fit_panels <- function(plot, panel_size, scale) {
+  rlang::check_installed("patchwork")
+  if (!inherits(plot, "patchwork")) plot <- patchwork::wrap_plots(plot)
+  plot <- plot + patchwork::plot_layout(
+    widths = grid::unit(panel_size[1] * scale, "in"),
+    heights = grid::unit(panel_size[2] * scale, "in")
+  )
+  g <- patchwork::patchworkGrob(plot)
+  size <- c(grid::convertWidth(sum(g$widths), "in", valueOnly = TRUE),
+            grid::convertHeight(sum(g$heights), "in", valueOnly = TRUE))
+  list(plot = plot, size = size / scale)
 }
 
 legend_filename <- function(filename) {

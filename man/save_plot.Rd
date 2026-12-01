@@ -15,6 +15,7 @@ save_plot(
   size = NULL,
   dpi = 300,
   bg = "transparent",
+  legend = c("keep", "extra", "split"),
   ...
 )
 }
@@ -36,6 +37,9 @@ save_plot(
 \item{dpi}{Resolution.}
 
 \item{bg}{Background colour.}
+
+\item{legend}{\code{"keep"}; \code{"extra"} also saves the legend to
+\verb{<name>-legend.<ext>}; \code{"split"} does the same and drops it from the plot.}
 
 \item{...}{Passed to \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}.}
 }

@@ -20,13 +20,22 @@ kay_sizes <- list(
 #' @param size Name of a [kay_sizes] preset; overrides `width`/`height`.
 #' @param dpi Resolution.
 #' @param bg Background colour.
+#' @param legend `"keep"`; `"extra"` also saves the legend to
+#'   `<name>-legend.<ext>`; `"split"` does the same and drops it from the plot.
 #' @param ... Passed to [ggplot2::ggsave()].
 #' @export
 save_plot <- function(plot, filename, width = 3.5, height = width,
                       units = c("in", "cm", "mm", "px"), scale = 1,
                       text_size = getOption("kayplotic.text_size", 12),
-                      size = NULL, dpi = 300, bg = "transparent", ...) {
+                      size = NULL, dpi = 300, bg = "transparent",
+                      legend = c("keep", "extra", "split"), ...) {
   units <- match.arg(units)
+  legend <- match.arg(legend)
+  if (legend != "keep") {
+    save_legend(plot, legend_filename(filename), text_size = text_size,
+                scale = scale, dpi = dpi, bg = bg)
+  }
+  if (legend == "split") plot <- add_theme(plot, theme(legend.position = "none"))
   if (!is.null(size)) {
     wh <- kay_sizes[[rlang::arg_match(size, names(kay_sizes))]]
     width <- wh[1]
@@ -49,6 +58,34 @@ preview_plot <- function(plot, ...) {
   save_plot(plot, f, ...)
   utils::browseURL(f)
   invisible(f)
+}
+
+#' Save only a plot's legend, at its natural size
+#'
+#' @inheritParams save_plot
+#' @export
+save_legend <- function(plot, filename, text_size = getOption("kayplotic.text_size", 12),
+                        scale = 1, dpi = 300, bg = "transparent") {
+  plot <- set_text_size(plot, text_size, scale)
+  g <- if (inherits(plot, "patchwork")) patchwork::patchworkGrob(plot) else ggplotGrob(plot)
+  boxes <- g$grobs[grep("guide-box", g$layout$name)]
+  boxes <- Filter(function(b) !inherits(b, "zeroGrob"), boxes)
+  if (!length(boxes)) rlang::abort("Plot has no legend.")
+  leg <- boxes[[1]]
+  w <- grid::convertWidth(sum(leg$widths), "in", valueOnly = TRUE)
+  h <- grid::convertHeight(sum(leg$heights), "in", valueOnly = TRUE)
+  device <- if (tolower(tools::file_ext(filename)) == "png") ragg::agg_png else NULL
+  ggsave(filename, leg, device = device, width = w, height = h, units = "in",
+         dpi = dpi, bg = bg, create.dir = TRUE)
+  invisible(filename)
+}
+
+legend_filename <- function(filename) {
+  sub("(\\.[^./]+)$", "-legend\\1", filename)
+}
+
+add_theme <- function(plot, th) {
+  if (inherits(plot, "patchwork")) plot & th else plot + th
 }
 
 set_text_size <- function(plot, text_size, scale) {

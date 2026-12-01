@@ -23,3 +23,10 @@ test_that("save_plot compensates text for scale and sets pixel size", {
   save_plot(p, f, width = 1, scale = 1.5, dpi = 100)
   expect_equal(dim(png::readPNG(f))[1:2], c(150, 150))
 })
+
+test_that("save_plot writes a separate legend image", {
+  d <- withr::local_tempdir()
+  save_plot(plot_spatial(df, a, b, g), file.path(d, "p.png"), width = 2, dpi = 100, legend = "split")
+  expect_true(file.exists(file.path(d, "p-legend.png")))
+  expect_lt(dim(png::readPNG(file.path(d, "p-legend.png")))[2], 200)
+})
